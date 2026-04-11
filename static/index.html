@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Simple daily expense tracker in INR. Track your monthly budget, daily spending, and manage your money easily.">
+    <title>💰 My Expense Tracker</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- ═══ Header ═══ -->
+    <header class="app-header fade-in" id="app-header">
+        <div class="app-logo">
+            <div class="app-logo-icon">💰</div>
+            <div>
+                <h1>My Expenses</h1>
+                <span id="header-date">Loading...</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-outline" id="btn-export-excel" onclick="exportExcel()" title="Download Excel">
+                📊 Excel
+            </button>
+            <button class="btn btn-outline" id="btn-export-csv" onclick="exportCSV()" title="Download CSV">
+                📥 CSV
+            </button>
+            <button class="btn btn-primary btn-large" id="btn-add" onclick="openModal()">
+                ＋ Add Expense
+            </button>
+        </div>
+    </header>
+
+    <!-- ═══ Budget Bar ═══ -->
+    <section class="budget-section slide-up delay-1" id="budget-section">
+        <div class="budget-header">
+            <div class="budget-title">
+                <span class="budget-label">Monthly Budget</span>
+                <span class="budget-month" id="budget-month-label"></span>
+            </div>
+            <button class="btn btn-small btn-outline" id="btn-set-budget" onclick="openBudgetModal()">
+                ✏️ Set Budget
+            </button>
+        </div>
+        <div class="budget-bar-container" id="budget-bar-container">
+            <div class="budget-bar">
+                <div class="budget-bar-fill" id="budget-bar-fill"></div>
+            </div>
+            <div class="budget-numbers">
+                <span id="budget-spent">₹0</span>
+                <span id="budget-remaining" class="budget-remaining-text">Set a budget →</span>
+                <span id="budget-total-label">₹0</span>
+            </div>
+        </div>
+        <div class="budget-daily-info" id="budget-daily-info" style="display:none;">
+            <div class="daily-card">
+                <span class="daily-label">🕐 Today Spent</span>
+                <span class="daily-value" id="today-spent">₹0</span>
+            </div>
+            <div class="daily-card">
+                <span class="daily-label">📅 Daily Allowance</span>
+                <span class="daily-value" id="daily-allowance">₹0</span>
+            </div>
+            <div class="daily-card">
+                <span class="daily-label">⏳ Days Left</span>
+                <span class="daily-value" id="days-left">0</span>
+            </div>
+            <div class="daily-card">
+                <span class="daily-label">💰 Remaining</span>
+                <span class="daily-value" id="budget-remaining-val">₹0</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ Stats Cards ═══ -->
+    <section class="stats-grid" id="stats-grid">
+        <div class="stat-card slide-up delay-1">
+            <div class="stat-card-icon-bg green">💸</div>
+            <div class="stat-card-info">
+                <span class="stat-card-label">Total Spent</span>
+                <span class="stat-card-value" id="stat-total">₹0</span>
+            </div>
+        </div>
+        <div class="stat-card slide-up delay-2">
+            <div class="stat-card-icon-bg blue">📅</div>
+            <div class="stat-card-info">
+                <span class="stat-card-label">This Month</span>
+                <span class="stat-card-value" id="stat-month">₹0</span>
+            </div>
+        </div>
+        <div class="stat-card slide-up delay-3">
+            <div class="stat-card-icon-bg amber">🧾</div>
+            <div class="stat-card-info">
+                <span class="stat-card-label">Transactions</span>
+                <span class="stat-card-value" id="stat-count">0</span>
+            </div>
+        </div>
+        <div class="stat-card slide-up delay-4">
+            <div class="stat-card-icon-bg rose">🏷️</div>
+            <div class="stat-card-info">
+                <span class="stat-card-label">Top Category</span>
+                <span class="stat-card-value" id="stat-top">—</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ Content Grid ═══ -->
+    <div class="content-grid">
+
+        <!-- ─── Expense List Panel ─── -->
+        <div class="panel slide-up delay-2" id="expense-panel">
+            <div class="panel-header">
+                <h2 class="panel-title">📋 My Expenses</h2>
+                <span class="count-badge" id="expense-count-label">0</span>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" placeholder="Search..." oninput="debouncedFetch()">
+                </div>
+                <select class="filter-select" id="category-filter" onchange="fetchExpenses()">
+                    <option value="">All</option>
+                </select>
+                <input type="date" class="date-input" id="date-from" onchange="fetchExpenses()" title="From">
+                <input type="date" class="date-input" id="date-to" onchange="fetchExpenses()" title="To">
+            </div>
+
+            <!-- Expense Cards (mobile-friendly card layout instead of table) -->
+            <div class="expense-list" id="expense-list">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- ─── Charts Column ─── -->
+        <div class="charts-column">
+            <div class="panel slide-up delay-3">
+                <div class="panel-header">
+                    <h2 class="panel-title">🍩 Category Spending</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="chart-container">
+                        <canvas id="category-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="panel slide-up delay-4">
+                <div class="panel-header">
+                    <h2 class="panel-title">📈 Monthly Trend</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="chart-container">
+                        <canvas id="trend-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ═══ Add/Edit Expense Modal ═══ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOnOverlay(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modal-title">Add Expense</h2>
+            <button class="modal-close" onclick="closeModal()" id="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-body">
+            <form id="expense-form" onsubmit="handleSubmit(event)">
+                <input type="hidden" id="edit-id">
+
+                <div class="form-group">
+                    <label class="form-label" for="form-amount">💰 Amount (₹)</label>
+                    <input class="form-input form-input-large" type="number" id="form-amount" step="0.01" min="0.01" placeholder="Enter amount..." required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="form-category">🏷️ Category</label>
+                    <div class="category-chips" id="category-chips">
+                        <!-- Quick select chips rendered by JS -->
+                    </div>
+                    <input class="form-input" type="text" id="form-category" placeholder="Or type a new category..." required list="category-suggestions">
+                    <datalist id="category-suggestions"></datalist>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="form-desc">📝 What was it for?</label>
+                    <input class="form-input" type="text" id="form-desc" placeholder="e.g., Lunch, Auto fare, Groceries...">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="form-date">📅 Date</label>
+                    <input class="form-input" type="date" id="form-date" required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline btn-large" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-large" id="form-submit-btn">✅ Add Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ Budget Modal ═══ -->
+<div class="modal-overlay" id="budget-modal-overlay" onclick="closeBudgetModalOnOverlay(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Set Monthly Budget</h2>
+            <button class="modal-close" onclick="closeBudgetModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <form id="budget-form" onsubmit="handleBudgetSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label" for="budget-month">📅 Month</label>
+                    <input class="form-input" type="month" id="budget-month" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="budget-amount">💰 Budget Limit (₹)</label>
+                    <input class="form-input form-input-large" type="number" id="budget-amount" step="100" min="100" placeholder="e.g., 30000" required>
+                </div>
+                <p class="form-hint">Set how much you want to spend this month. We'll track your daily spending against this limit.</p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline btn-large" onclick="closeBudgetModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-large">✅ Save Budget</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ Toast Container ═══ -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

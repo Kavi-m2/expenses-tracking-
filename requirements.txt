@@ -1,0 +1,6 @@
+typer[all]
+rich
+pydantic
+flask
+flask-cors
+openpyxl

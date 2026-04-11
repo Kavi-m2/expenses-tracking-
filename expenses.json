@@ -1,0 +1,30 @@
+[
+    {
+        "id": "417b713b",
+        "date": "2026-04-11",
+        "amount": 50.0,
+        "category": "Food",
+        "description": "Lunch at Cafe"
+    },
+    {
+        "id": "25203af2",
+        "date": "2026-04-11",
+        "amount": 100.0,
+        "category": "Utilities",
+        "description": "Electricity Bill"
+    },
+    {
+        "id": "68d81016",
+        "date": "2026-04-10",
+        "amount": 25.5,
+        "category": "Entertainment",
+        "description": "Movie night"
+    },
+    {
+        "id": "ae808ade",
+        "date": "2026-04-11",
+        "amount": 200.0,
+        "category": "Food",
+        "description": "Dinner"
+    }
+]

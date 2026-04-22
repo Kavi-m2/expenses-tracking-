@@ -1,0 +1,18 @@
+{
+  "name": "expences-tracking",
+  "version": "1.0.0",
+  "description": "A high-performance, **3D Spatial Dashboard** for tracking your personal finances. Designed with a cutting-edge \"Cyberpunk\" aesthetic, this app makes managing money feel like operating a mission control center.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^8.3.1",
+    "@capacitor/cli": "^8.3.1",
+    "@capacitor/core": "^8.3.1"
+  }
+}

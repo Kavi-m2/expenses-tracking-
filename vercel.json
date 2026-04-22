@@ -1,0 +1,7 @@
+{
+  "outputDirectory": "static",
+  "cleanUrls": true,
+  "github": {
+    "silent": true
+  }
+}

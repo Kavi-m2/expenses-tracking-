@@ -5,10 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Simple daily expense tracker in INR. Track your monthly budget, daily spending, and manage your money easily.">
     <title>💰 My Expense Tracker</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="./style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
+
+<!-- ─── 3D Background Canvas ─── -->
+<canvas id="bg-canvas" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; pointer-events:none;"></canvas>
 
 <div class="app-container">
 
@@ -34,27 +38,29 @@
         </div>
     </header>
 
-    <!-- ═══ Budget Bar ═══ -->
+    <!-- ═══ Budget Section (Now handles itemized budgets) ═══ -->
     <section class="budget-section slide-up delay-1" id="budget-section">
         <div class="budget-header">
             <div class="budget-title">
-                <span class="budget-label">Monthly Budget</span>
+                <span class="budget-label">Itemized Budget Plan</span>
                 <span class="budget-month" id="budget-month-label"></span>
             </div>
             <button class="btn btn-small btn-outline" id="btn-set-budget" onclick="openBudgetModal()">
-                ✏️ Set Budget
+                ✏️ Edit Budget Plan
             </button>
         </div>
+        
         <div class="budget-bar-container" id="budget-bar-container">
             <div class="budget-bar">
                 <div class="budget-bar-fill" id="budget-bar-fill"></div>
             </div>
             <div class="budget-numbers">
                 <span id="budget-spent">₹0</span>
-                <span id="budget-remaining" class="budget-remaining-text">Set a budget →</span>
-                <span id="budget-total-label">₹0</span>
+                <span id="budget-remaining" class="budget-remaining-text">Set your envelopes →</span>
+                <span id="budget-total-label">Total Allocated: ₹0</span>
             </div>
         </div>
+
         <div class="budget-daily-info" id="budget-daily-info" style="display:none;">
             <div class="daily-card">
                 <span class="daily-label">🕐 Today Spent</span>
@@ -72,6 +78,11 @@
                 <span class="daily-label">💰 Remaining</span>
                 <span class="daily-value" id="budget-remaining-val">₹0</span>
             </div>
+        </div>
+
+        <!-- NEW: Sub-category envelopes breakdown -->
+        <div class="itemized-envelopes" id="itemized-envelopes" style="display:none; margin-top: 15px;">
+            <!-- Rendered by JS -->
         </div>
     </section>
 
@@ -129,10 +140,8 @@
                 <input type="date" class="date-input" id="date-to" onchange="fetchExpenses()" title="To">
             </div>
 
-            <!-- Expense Cards (mobile-friendly card layout instead of table) -->
-            <div class="expense-list" id="expense-list">
-                <!-- Rendered by JS -->
-            </div>
+            <!-- Expense Cards -->
+            <div class="expense-list" id="expense-list"></div>
         </div>
 
         <!-- ─── Charts Column ─── -->
@@ -167,7 +176,7 @@
     <div class="modal">
         <div class="modal-header">
             <h2 id="modal-title">Add Expense</h2>
-            <button class="modal-close" onclick="closeModal()" id="modal-close-btn">✕</button>
+            <button class="modal-close" type="button" onclick="closeModal()" id="modal-close-btn">✕</button>
         </div>
         <div class="modal-body">
             <form id="expense-form" onsubmit="handleSubmit(event)">
@@ -180,15 +189,13 @@
 
                 <div class="form-group">
                     <label class="form-label" for="form-category">🏷️ Category</label>
-                    <div class="category-chips" id="category-chips">
-                        <!-- Quick select chips rendered by JS -->
-                    </div>
+                    <div class="category-chips" id="category-chips"></div>
                     <input class="form-input" type="text" id="form-category" placeholder="Or type a new category..." required list="category-suggestions">
                     <datalist id="category-suggestions"></datalist>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="form-desc">📝 What was it for?</label>
+                    <label class="form-label" for="form-desc">📝 What was it for? (Notes)</label>
                     <input class="form-input" type="text" id="form-desc" placeholder="e.g., Lunch, Auto fare, Groceries...">
                 </div>
 
@@ -206,27 +213,37 @@
     </div>
 </div>
 
-<!-- ═══ Budget Modal ═══ -->
+<!-- ═══ ADVANCED Budget Modal (Itemized Planner) ═══ -->
 <div class="modal-overlay" id="budget-modal-overlay" onclick="closeBudgetModalOnOverlay(event)">
-    <div class="modal">
+    <div class="modal" style="max-width: 550px;">
         <div class="modal-header">
-            <h2>Set Monthly Budget</h2>
-            <button class="modal-close" onclick="closeBudgetModal()">✕</button>
+            <h2>Budget Planner (Envelopes)</h2>
+            <button class="modal-close" type="button" onclick="closeBudgetModal()">✕</button>
         </div>
         <div class="modal-body">
             <form id="budget-form" onsubmit="handleBudgetSubmit(event)">
+                
                 <div class="form-group">
                     <label class="form-label" for="budget-month">📅 Month</label>
-                    <input class="form-input" type="month" id="budget-month" required>
+                    <input class="form-input" type="month" id="budget-month" required onchange="renderBudgetLinesForMonth()">
                 </div>
-                <div class="form-group">
-                    <label class="form-label" for="budget-amount">💰 Budget Limit (₹)</label>
-                    <input class="form-input form-input-large" type="number" id="budget-amount" step="100" min="100" placeholder="e.g., 30000" required>
+
+                <p class="form-hint" style="margin-top: -5px; margin-bottom: 20px;">
+                    Allocate named spendings. 
+                </p>
+
+                <!-- Dynamic container for multiple budget lines -->
+                <div id="budget-item-lines"></div>
+
+                <div style="margin-top: 10px; text-align: right;">
+                    <button type="button" class="btn btn-small btn-outline" onclick="addBudgetline()">
+                        ＋ Add Segment
+                    </button>
                 </div>
-                <p class="form-hint">Set how much you want to spend this month. We'll track your daily spending against this limit.</p>
+
                 <div class="form-actions">
                     <button type="button" class="btn btn-outline btn-large" onclick="closeBudgetModal()">Cancel</button>
-                    <button type="submit" class="btn btn-primary btn-large">✅ Save Budget</button>
+                    <button type="submit" class="btn btn-primary btn-large">✅ Save Plan</button>
                 </div>
             </form>
         </div>
@@ -236,6 +253,6 @@
 <!-- ═══ Toast Container ═══ -->
 <div class="toast-container" id="toast-container"></div>
 
-<script src="/static/app.js"></script>
+<script src="./app.js"></script>
 </body>
 </html>

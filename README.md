@@ -1,70 +1,28 @@
-# 💰 Expense Tracker
+# 💰 Expense Tracker (Standalone Web & Android)
 
-A simple, beautiful expense tracking app for everyone. Track daily spending in **₹ INR**, set monthly budgets, and auto-sync to Excel.
+A beautifully simple, lighting-fast expense tracker completely decoupled from heavy backends! Track your daily expenditures natively on your device without setting up databases.
 
-> **Anyone can use this** — simple enough for everyone, powerful enough for proper tracking.
+## Features
+- **Offline First**: All your data is stored locally in your browser/device `localStorage`. It is incredibly lightweight and zero-latency.
+- **Envelope Budgeting**: Configure specific custom line items to allocate your monthly money dynamically!
+- **Data Export**: Need a backup? Export everything effortlessly to a pure CSV sheet. 
+- **Cross-Platform**: 100% responsive interface mapping identically onto computers, tablets, and native mobile Android.
+- **Automated Capacitor Ready**: Configured perfectly to immediately extract via Node environments to raw `.apk` logic.
 
-## ✨ Features
+## Usage
 
-| Feature | Description |
-|---------|-------------|
-| 💰 **INR Currency** | All amounts in Indian Rupees (₹) |
-| 📊 **Monthly Budget** | Set how much to spend this month, track daily |
-| 📅 **Daily Tracking** | See today's spending and daily allowance |
-| 📋 **Expense List** | Add, edit, delete expenses with one click |
-| 🏷️ **Categories** | Quick-select chips: Food, Travel, Utilities, etc. |
-| 🍩 **Category Chart** | See where your money goes |
-| 📈 **Monthly Trend** | Bar chart of monthly spending |
-| 📥 **CSV Export** | Download expenses as CSV |
-| 📊 **Excel Auto-Sync** | Every change auto-saves to Excel (.xlsx) |
-| 🔍 **Search & Filter** | Find expenses by text, category, date range |
-| 💻 **CLI** | Command-line interface still works |
+### 🌐 Deploy on Vercel or Netlify
+Because this application is 100% driven via local JS states, this code is completely static.
+Simply push this repository to your GitHub and connect it to a free Host like [Vercel](https://vercel.com/) or [Netlify](https://netlify.com/)!
+- The configuration files (`vercel.json` and `netlify.toml`) are already mapped to cleanly deploy the root folders for you automatically.
 
-## 🚀 Quick Start
+### 📱 Android Application 
+A pre-built native Android `.apk` is available in the `android apk/` folder! Just send `ExpenseTracker.apk` to your smartphone and install it!
 
-### 1. Install
-```bash
-pip install -r requirements.txt
-```
+If you want to manually rebuild the Android logic from scratch:
+1. Have Android Studio and Node.JS installed.
+2. Run `npm install` inside this root folder.
+3. Run `npx cap sync` to populate Android modules.
+4. Execute `gradlew assembleDebug` inside the `./android` folder!
 
-### 2. Run
-```bash
-python app.py
-```
-Open **http://localhost:5000** in your browser.
-
-### 3. Use
-1. Click **"Set Budget"** → Enter your monthly limit (e.g., ₹30,000)
-2. Click **"Add Expense"** → Pick category, enter amount
-3. Watch your budget bar, daily allowance, and charts update automatically!
-
-## 🖥️ CLI (Optional)
-```bash
-python main.py add 50.0 Food --desc "Lunch"
-python main.py list-expenses
-python main.py summary
-python main.py delete <ID>
-```
-
-## 📁 Files
-```
-├── app.py              # Web server (Flask)
-├── main.py             # CLI interface
-├── models.py           # Data models
-├── storage.py          # JSON + Excel storage
-├── requirements.txt    # Dependencies
-├── expenses.json       # Expense data
-├── budget.json         # Monthly budgets
-├── expenses_history.xlsx  # Auto-synced Excel
-├── static/
-│   ├── index.html      # Dashboard
-│   ├── style.css       # Dark theme
-│   └── app.js          # Frontend logic
-```
-
-## 🛠️ Tech Stack
-- **Backend**: Python + Flask
-- **Frontend**: HTML + CSS + JavaScript
-- **Charts**: Chart.js
-- **Excel**: openpyxl (auto-sync)
-- **Data**: JSON file storage
+Enjoy zero-wait, incredibly fast financial logic!

@@ -5,3 +5,9 @@ venv/
 .env
 test_expenses.json
 *.log
+node_modules/
+.idea/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
